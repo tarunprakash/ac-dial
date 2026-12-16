@@ -48,7 +48,7 @@ DRIFT_MAX = 1800.0               # keep the servo's multi-turn count within +-5 
 MODE_TORQUE, MODE_SPEED = 400, 600
 STATE = HERE / "mode_state.json"
 
-TEMP_COLD, TEMP_WARM = 80.0, 265.0   # flipped 2026-12-16 (265 is the warm end); a few degrees inside the measured ends (269.2 / 76.2)
+TEMP_COLD, TEMP_WARM = 265.0, 80.0   # 80 is the warm end (confirmed 2026-12-16); a few degrees inside the measured ends (269.2 / 76.2)
 LEVELS = 10
 TEMP_TORQUE, TEMP_SPEED = 300, 600
 
