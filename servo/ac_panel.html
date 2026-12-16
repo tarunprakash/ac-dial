@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AC</title>
+<style>
+  :root{--ink:#1d1d1f;--mute:#6e6e73;--line:#e3e3e8;--cool:#2f6fdb;--warm:#d4622a;--ok:#1e7a34;--bad:#b3261e;--bg:#fafafa}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  main{max-width:880px;margin:0 auto;padding:28px 20px 40px}
+  h1{font-size:22px;margin:0 0 2px} .sub{color:var(--mute);margin:0 0 22px;font-size:14px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;font-weight:600}
+  .now{font-size:28px;font-weight:600;margin:0 0 8px;min-height:34px} #modeNow{text-transform:capitalize}
+  svg{display:block;margin:0 auto;width:100%;max-width:300px}
+  .lab{cursor:pointer}
+  .lab rect{fill:#fff;stroke:var(--line);stroke-width:1.5;transition:fill .15s}
+  .lab:hover rect{fill:#f2f2f7} .lab.on rect{fill:var(--ink);stroke:var(--ink)}
+  .lab text{font-size:13px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--ink);pointer-events:none}
+  .lab.on text{fill:#fff}
+  .slider{margin:26px 0 10px}
+  #temp{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;outline:none;cursor:pointer;
+        background:linear-gradient(90deg,#2f6fdb,#8a7fa8,#d4622a)}
+  #temp::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;
+        border:3px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  #temp::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+  .ticks{display:flex;justify-content:space-between;padding:0 11px;margin-top:6px;color:#aeaeb2;font-size:11px;font-variant-numeric:tabular-nums}
+  .ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+  .steps{display:flex;gap:10px;margin-top:16px}
+  .steps button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+  .steps button:hover{background:#f2f2f7}
+  .busy button,.busy .lab,.busy #temp{pointer-events:none;opacity:.5}
+  #msg{margin:18px 2px 0;min-height:22px;font-size:15px} .ok{color:var(--ok)} .bad{color:var(--bad)} .info{color:var(--mute)}
+  .fix{margin-top:12px;font-size:13px;color:var(--mute)} .fix select,.fix button{font:inherit;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:#fff}
+  .raw{color:var(--mute);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+</style></head>
+<body><main>
+  <h1>AC</h1>
+  <p class="sub">Click a mode, or drag the temperature slider and let go: the servos turn the real dials.</p>
+  <div class="cards">
+    <section class="card" id="modeCard">
+      <h2>Mode</h2>
+      <div class="now" id="modeNow">&ndash;</div>
+      <svg viewBox="0 0 300 300" id="dial">
+        <circle cx="150" cy="150" r="70" fill="#f2f2f7" stroke="#d1d1d6" stroke-width="2"/>
+        <g id="ptr"><rect x="146" y="86" width="8" height="54" rx="4" fill="var(--ink)"/></g>
+        <circle cx="150" cy="150" r="9" fill="var(--ink)"/>
+        <g id="labels"></g>
+      </svg>
+      <div class="raw" id="modeRaw"></div>
+      <div class="fix">Dial showing something else (e.g. after re-fitting the bracket)?
+        It is really on <select id="actual"></select> <button id="setActual">Set</button></div>
+    </section>
+    <section class="card" id="tempCard">
+      <h2>Temperature</h2>
+      <div class="now" id="tempNow">&ndash;</div>
+      <div class="slider"><input type="range" id="temp" min="1" max="10" step="0.1" value="5">
+        <div class="ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div></div>
+      <div class="ends"><span>&larr; Colder</span><span>Warmer &rarr;</span></div>
+      <div class="steps"><button id="colder">Colder</button><button id="warmer">Warmer</button></div>
+      <div class="raw" id="tempRaw"></div>
+    </section>
+  </div>
+  <div id="msg"></div>
+</main>
+<script>
+const MODES=["low cool","warm","exhaust","off","vent","high cool"];   // clockwise from the bottom
+const CLOCK={"low cool":180,"warm":240,"exhaust":300,"off":0,"vent":60,"high cool":120};
+const $=id=>document.getElementById(id);
+let busy=false, level=null;
+
+function say(t,cls){$('msg').className=cls||'';$('msg').textContent=t;}
+
+// mode labels round the dial
+for(const m of MODES){
+  const a=CLOCK[m]*Math.PI/180, x=150+112*Math.sin(a), y=150-112*Math.cos(a), w=m.length*8+22;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','lab'); g.dataset.mode=m;
+  g.innerHTML=`<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="15"/><text x="${x}" y="${y}">${m}</text>`;
+  g.onclick=()=>setMode(m); $('labels').appendChild(g);
+}
+for(const m of MODES){const o=document.createElement('option');o.textContent=m;$('actual').appendChild(o);}
+$('setActual').onclick=async()=>{const m=$('actual').value;
+  const r=await act('/calibrate?name='+encodeURIComponent(m),'Re-aligning'); if(r&&!r.error) say(`Got it: the dial is on ${m}. Nothing moved.`,'ok');};
+// temperature slider: shows the level while dragging, moves the dial when let go
+let dragging=false;
+$('temp').addEventListener('input',()=>{dragging=true; $('tempNow').textContent=`Level ${(+$('temp').value).toFixed(1)} of 10`;});
+$('temp').addEventListener('change',()=>{dragging=false; setTemp(+(+$('temp').value).toFixed(1));});
+$('colder').onclick=()=>level&&setTemp(Math.max(1,Math.round(level)-1));
+$('warmer').onclick=()=>level&&setTemp(Math.min(10,Math.round(level)+1));
+
+function show(s){
+  if(s.mode){
+    $('modeNow').textContent=s.mode.name||'between clicks';
+    const clock=s.mode.clock;
+    $('ptr').setAttribute('transform',`rotate(${clock} 150 150)`);
+    document.querySelectorAll('.lab').forEach(g=>g.classList.toggle('on',g.dataset.mode===s.mode.name));
+    $('modeRaw').textContent=`servo 1 at ${s.mode.deg.toFixed(1)}°`;
+  } else { $('modeNow').textContent='no reply'; $('modeRaw').textContent='servo 1 is not answering'; }
+  if(s.temp){
+    level=s.temp.level;
+    if(!dragging){ $('tempNow').textContent=`Level ${level.toFixed(1)} of 10`; $('temp').value=level; }
+    $('tempRaw').textContent=`servo 2 at ${s.temp.deg.toFixed(1)}° (level ${level.toFixed(1)})`;
+  } else { $('tempNow').textContent='no reply'; $('tempRaw').textContent='servo 2 is not answering'; }
+}
+async function poll(){ if(busy) return; try{ show(await (await fetch('/state')).json()); }catch(e){ say('The control program is not running.','bad'); } }
+
+async function act(url, label){
+  busy=true; document.body.classList.add('busy'); say(label+'…','info');
+  try{
+    const r=await (await fetch(url,{method:'POST'})).json();
+    if(r.error){ say(r.error,'bad'); return r; }
+    show(r.state); return r;
+  }catch(e){ say('The control program is not running.','bad'); }
+  finally{ busy=false; document.body.classList.remove('busy'); }
+}
+async function setMode(m){
+  const r=await act('/mode?name='+encodeURIComponent(m),'Turning to '+m); if(!r||r.error) return;
+  if(r.ok) say(`Mode is ${m}. (effort ${r.peak}%)`,'ok');
+  else say(`Aimed for ${m} but the dial stopped at ${r.deg}° (${r.landed_on||'between clicks'}). Effort ${r.peak}%.`,'bad');
+}
+async function setTemp(i){
+  const r=await act('/temp?level='+i,'Setting level '+i); if(!r||r.error) return;
+  if(r.ok) say(`Temperature at level ${i}. (effort ${r.peak}%)`,'ok');
+  else say(`Aimed for level ${i} but it stopped ${Math.abs(r.off_by)}° short. Effort ${r.peak}%.`,'bad');
+}
+poll(); setInterval(poll,1500);
+</script>
+</body></html>

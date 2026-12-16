@@ -1,0 +1,21 @@
+OK 2026-11-27 19:50:07
+The mode dial (blue, right) just went OFF > EHX. > OFF > VENT > HI-COOL > LO-COOL > HEAT > OFF,
+then the temperature dial (green, left) swung to WARMER and COLDER.
+
+Now drag either dial with the mouse: its orange servo gear turns with it.
+
+Run ACDialDemo again to replay.
+
+unpinned mode_dial
+pinned mode_servo_body
+pinned mode_servo_body
+pinned mode_bracket
+pinned mode_bracket
+pinned temp_servo_body
+pinned temp_servo_body
+pinned temp_bracket
+pinned temp_bracket
+pinned panel_reference
+pinned panel_reference
+mode: gear link try 1 works (driving the servo joint: dial -15.0, servo gear +10.0 deg; driving the dial joint: dial -10.0, servo gear +6.7 deg)
+temp: gear link try 1 works (driving the servo joint: dial -15.0, servo gear +10.0 deg; driving the dial joint: dial -10.0, servo gear +6.7 deg)

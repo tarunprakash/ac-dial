@@ -1,0 +1,17 @@
+# Your Sinric Pro keys: never commit
+firmware/ac_dial/secrets.h
+
+# Build output and local tooling
+firmware/build/
+firmware/ac_dial/build/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Photos that carry GPS location tags (kept locally only)
+reference/photos/IMG_0523_top_down.jpeg
+reference/photos/IMG_0524_side.jpg
+reference/photos/IMG_0526_shaft.jpg
+reference/photos/dials_2000.jpg
+reference/photos/side_2000.jpg

@@ -1,0 +1,29 @@
+{
+  "step_file": "/Users/tarunprakash/Work/ac-dial/cad/ac_dial_layout_v11.step",
+  "z_servo": 30,
+  "z_dial": 20,
+  "mode_travel_deg": 275.0,
+  "temp_swing_deg": 60.0,
+  "drives": {
+    "mode": {
+      "dial_axis_cm": [
+        0.0,
+        0.0
+      ],
+      "servo_axis_cm": [
+        -2.7867930955402276,
+        2.509239773845719
+      ]
+    },
+    "temp": {
+      "dial_axis_cm": [
+        -7.0,
+        0.0
+      ],
+      "servo_axis_cm": [
+        -4.2132069044597715,
+        -2.509239773845718
+      ]
+    }
+  }
+}

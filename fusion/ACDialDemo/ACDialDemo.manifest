@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion",
+	"type": "script",
+	"author": "",
+	"description": {
+		"": "Imports the AC mode-dial assembly, links the gears, and turns the dial through its six modes."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

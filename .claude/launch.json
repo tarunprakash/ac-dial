@@ -1,0 +1,39 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "plans",
+      "runtimeExecutable": "/Users/tarunprakash/Work/ac-dial/.venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8777",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "/Users/tarunprakash/Work/ac-dial/plans"
+      ],
+      "port": 8777
+    },
+    {
+      "name": "jog-temp",
+      "runtimeExecutable": "/Users/tarunprakash/Work/ac-dial/.venv/bin/python",
+      "runtimeArgs": [
+        "-u",
+        "/Users/tarunprakash/Work/ac-dial/servo/jog.py",
+        "--id",
+        "2"
+      ],
+      "port": 8778
+    },
+    {
+      "name": "ac-panel",
+      "runtimeExecutable": "/Users/tarunprakash/Work/ac-dial/.venv/bin/python",
+      "runtimeArgs": [
+        "-u",
+        "/Users/tarunprakash/Work/ac-dial/servo/ac_panel.py"
+      ],
+      "port": 8779
+    }
+  ]
+}
