@@ -162,7 +162,11 @@ int queue(CmdType t, int mode, double level, bool fromAlexa) {
 
 #if USE_SINRIC
 ACDial &acDevice = SinricPro[DEVICE_ID];
-void reportToAlexa();
+#ifdef HEATER_ID
+#include <SinricProSwitch.h>
+SinricProSwitch &heaterDevice = SinricPro[HEATER_ID];   // "Heater": on = Warm, off = Off
+#endif
+void reportToAlexa(bool fromAlexa);
 #endif
 
 void runPending() {
@@ -183,7 +187,7 @@ void runPending() {
   lastOk = r.ok; lastText = r.text; doneSeq = c.seq;
   Serial.println(r.text);
 #if USE_SINRIC
-  if (!c.fromAlexa) reportToAlexa();
+  reportToAlexa(c.fromAlexa);
 #endif
 }
 
@@ -291,8 +295,23 @@ bool onAdjustRangeValue(const String &, const String &, int &delta) {
   return true;
 }
 
-void reportToAlexa() {
+#ifdef HEATER_ID
+const int WARM_MODE = 1;
+bool onHeaterPower(const String &, bool &state) {
+  if (state) queue(MODE, WARM_MODE, 0, true);
+  else if (modeAt(dialDeg()) == WARM_MODE) queue(MODE, OFF_MODE, 0, true);   // only stops the heat, never the cooling
+  return true;
+}
+#endif
+
+// After a move: tell Alexa where the dials are. A command that came from Alexa already updated
+// the device it was sent to, so then only the Heater (whose state follows the mode) is refreshed.
+void reportToAlexa(bool fromAlexa) {
   int m = modeAt(dialDeg());
+#ifdef HEATER_ID
+  if (m >= 0) heaterDevice.sendPowerStateEvent(m == WARM_MODE);
+#endif
+  if (fromAlexa) return;
   if (m >= 0) {
     acDevice.sendPowerStateEvent(m != OFF_MODE);
     acDevice.sendModeEvent(MODE_INSTANCE, ALEXA_MODES[m], "PHYSICAL_INTERACTION");
@@ -301,6 +320,9 @@ void reportToAlexa() {
 }
 
 void setupSinric() {
+#ifdef HEATER_ID
+  heaterDevice.onPowerState(onHeaterPower);
+#endif
   acDevice.onPowerState(onPowerState);
   acDevice.onSetMode(MODE_INSTANCE, onSetMode);
   acDevice.onRangeValue(RANGE_INSTANCE, onRangeValue);
