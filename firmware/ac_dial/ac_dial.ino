@@ -4,7 +4,7 @@
 //  - Mode dial (servo 1): six modes, one dial turn = 240 servo degrees, clicks 40 deg apart, every
 //    move aims 3 deg past the click in the direction of travel (bracket flex). Multi-turn: angle
 //    limits written 0/0 in RAM only; the unwrapped angle is tracked here and kept in flash.
-//  - Temperature dial (servo 2): levels 1 (coldest, servo 265) to 10 (warmest, servo 80).
+//  - Temperature dial (servo 2): levels 1 (coldest, servo 80) to 10 (warmest, servo 265).
 //  - Wi-Fi: first boot (or no known network) opens a hotspot "AC-Dial-Setup"; join it from a
 //    phone and pick your network there. Then the page is at http://acdial.local
 //  - Alexa: Sinric Pro, once secrets.h exists (see secrets.example.h).
@@ -35,7 +35,7 @@ const double LAYOUT[NMODES] = {0, 40, 80, 120, 160, 200};
 const int OFF_MODE = 3;
 const double LOW_COOL = 118.0, TURN = 240.0, OVERSHOOT = 3.0, DRIFT_MAX = 1800.0;
 const int MODE_TORQUE = 400, MODE_SPEED = 600;
-const double TEMP_COLD = 265.0, TEMP_WARM = 80.0;
+const double TEMP_COLD = 80.0, TEMP_WARM = 265.0;   // flipped 2026-12-16: the user found 265 is the warm end
 const int LEVELS = 10, TEMP_TORQUE = 300, TEMP_SPEED = 600;
 
 Preferences prefs;
